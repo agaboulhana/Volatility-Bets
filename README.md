@@ -1,4 +1,4 @@
-# [App name]
+# Volatility bets
 
 MSF 8615 Derivatives, Villanova University · Team: [names]
 
@@ -10,11 +10,11 @@ MSF 8615 Derivatives, Villanova University · Team: [names]
 > Then replace every [bracketed] placeholder below and delete this note.
 
 ## The question
-[One or two sentences: what decision, calculation, or risk does the app help a user understand?]
+Is an option's price implying more or less volatility than the stock actually shows, and what does a straddle or strangle pay if you bet on that difference?
 
 ## Inputs and outputs
-- **Inputs:** [what the user enters or uploads]
-- **Outputs:** [numbers, charts, and what they mean]
+- **Inputs:** stock price, strike, days to expiry, risk-free rate (% per year), an at-the-money call's market price, and either a series of closing prices (pasted or uploaded CSV with a `Close` column) or a realized-volatility scenario. The payoff explorer takes a volatility assumption and one or two strikes.
+- **Outputs:** implied volatility, realized volatility, the suggested bet (buy the straddle if realized > implied, sell it otherwise), straddle cost at implied vol and model value at realized vol, breakevens, premium per share and per 100-share contract, and a profit-at-expiry chart.
 
 ## Data
 [Where each file in `data/` comes from, when it was saved, and what is observed versus assumed.]
@@ -30,11 +30,18 @@ MSF 8615 Derivatives, Villanova University · Team: [names]
 - Hypothetical inputs and stress scenarios are fine. Label them as such.
 
 ## Method
-[Formulas and model assumptions, in plain English. Cite the textbook section.]
+All formulas are in `pricing.py`. Black-Scholes-Merton for European options on a non-dividend-paying stock (Hull, Ch. 15 [team: add section numbers]).
+- **Implied volatility:** the sigma that makes the Black-Scholes call price equal the market price, found by bisection (price rises with sigma, so the answer is unique). Prices outside the no-arbitrage bounds are rejected.
+- **Realized volatility:** sample standard deviation of daily log returns times √252 (252 trading days per year).
+- **Straddle:** call + put at the same strike. Payoff at expiry |S_T − K|. Long P&L = payoff − premium·e^(rT); short is the negative. Breakevens K ± premium·e^(rT).
+- **Strangle:** put at K_put plus call at K_call (K_put ≤ K_call). Payoff max(K_put − S_T, 0) + max(S_T − K_call, 0). Breakevens K_put − cost and K_call + cost.
+- Units: rates and volatility as annual decimals in code (the app takes percent and divides by 100); time in years = calendar days / 365.
 
 ## Tests
 Run `pytest`. Each test compares the code with a number checked independently:
 - `tests/test_pricing.py`: Black-Scholes prices match Hull's Chapter 15 example; put-call parity holds.
+- `tests/test_volatility.py`: implied vol recovers the sigma used to price an option (round trip, calls and puts, 5% to 150%); call and put give the same implied vol (parity); prices outside no-arbitrage bounds are rejected; straddle = 2c − (S − Ke^(−rT)) by parity; straddle price rises with vol; payoffs at expiry match hand calculations; P&L is zero at the breakevens; long + short = 0; a strangle with equal strikes equals a straddle; realized vol matches Python's `statistics.stdev`; constant growth has zero realized vol; bad inputs raise errors.
+- Still to add (team): one worked implied-volatility example from Hull or DerivaGem, with its source.
 
 The agent skill in `.agents/skills/check-the-numbers/` tells coding agents how to add checks like these.
 
@@ -50,7 +57,10 @@ New to Streamlit? [`docs/streamlit.md`](docs/streamlit.md) explains how an app w
 reruns from top to bottom on every click), with caching, layout and deployment.
 
 ## Limitations
-[What the app cannot tell you. Which inputs are scenarios rather than observed prices?]
+- Black-Scholes assumes constant volatility; real implied volatility differs by strike (the smile) and changes over time.
+- "Edge" assumes future realized volatility equals the number entered. Past realized volatility is not a forecast.
+- No dividends, European exercise, no bid-ask spread or commissions. The chart shows P&L at expiry only, not before.
+- The realized-volatility scenario and every payoff-explorer input are hypothetical unless the team loads dated data into `data/`.
 
 ## AI use
 [Short summary. Details in `AI_LOG.md`.]
