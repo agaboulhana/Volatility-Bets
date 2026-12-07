@@ -51,15 +51,11 @@ html, body, .stApp, .stMarkdown, p, label, input, textarea, button, h1, h2, h3 {
     padding: 3px 12px; margin: 4px 6px 0 0; font-size: 0.8rem;
 }}
 
-/* Tabs as pills */
-.stTabs [data-baseweb="tab-list"] {{ gap: 8px; background: {LIGHT}; padding: 6px;
-    border-radius: 14px; }}
-.stTabs [data-baseweb="tab"] {{ border-radius: 10px !important; padding: 10px 20px !important;
-    font-weight: 600; height: auto; }}
-.stTabs [data-baseweb="tab"][aria-selected="true"] {{ background: {NAVY} !important;
-    border-radius: 10px !important; padding: 10px 20px !important; }}
-.stTabs [aria-selected="true"] p {{ color: white; }}
-.stTabs [data-baseweb="tab-highlight"], .stTabs [data-baseweb="tab-border"] {{ display: none; }}
+/* Tabs: bold labels, navy when selected */
+.stTabs [data-baseweb="tab-list"] {{ gap: 12px; }}
+.stTabs [data-baseweb="tab"] p {{ font-size: 1.05rem; font-weight: 600; color: #4A5568; }}
+.stTabs [data-baseweb="tab"][aria-selected="true"] p {{ color: {NAVY}; font-weight: 800; }}
+.stTabs [data-baseweb="tab-highlight"] {{ background-color: {NAVY}; height: 3px; }}
 
 /* Step headers */
 .step-row {{ display: flex; align-items: center; gap: 12px; margin: 14px 0 2px 0; }}
