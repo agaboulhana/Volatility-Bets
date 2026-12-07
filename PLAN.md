@@ -12,10 +12,9 @@ Volatility bets app: implied vs realized volatility straddle bet, plus a straddl
 - 2026-12-01: Implied vol by bisection (always converges); realized vol annualized with √252.
 
 ## Next steps
-1. Get a worked implied-volatility example from Hull or DerivaGem and add it as a test.
-2. Save a dated closing-price CSV in `data/` (source and date in README) and test realized vol on one row by hand.
-3. Run the critic agent in a fresh session and log findings in AI_LOG.md.
-4. Deploy on Streamlit Community Cloud.
+1. Save a dated closing-price CSV in `data/` (source and date in README) and test realized vol on one row by hand.
+2. Run the critic agent in a fresh session and log findings in AI_LOG.md.
+3. Deploy on Streamlit Community Cloud.
 
 ## Open questions
 - Which data source can we publish? (no licensed data in the public repo)
