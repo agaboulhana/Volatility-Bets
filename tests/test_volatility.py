@@ -133,8 +133,8 @@ def test_strangle_rejects_inverted_strikes():
         strangle_price(S, 45.0, 35.0, R, 0.25, T)
 
 
-# Independent source: Hull, "Options, Futures, and Other Derivatives," Ch. 15,
-# Implied Volatilities section [add your edition and page number].
+# Independent source: Hull, "Options, Futures, and Other Derivatives," 11th ed. (Pearson, 2022),
+# Sec. 15.11 Implied Volatilities, p. 336 (US edition; about p. 358 in the Global Edition).
 # A call worth 1.875 with S=21, K=20, r=10%, T=0.25 years has implied vol of about 0.235.
 def test_implied_vol_matches_hull_example():
     assert implied_vol(1.875, 21, 20, 0.10, 0.25, "call") == pytest.approx(0.235, abs=0.001)
