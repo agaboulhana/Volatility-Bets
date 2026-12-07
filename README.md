@@ -25,7 +25,7 @@ Is an option's price implying more or less volatility than the stock actually sh
 - Hypothetical inputs and stress scenarios are fine. Label them as such.
 
 ## Method
-All formulas are in `pricing.py`. Black-Scholes-Merton for European options on a non-dividend-paying stock (Hull, Ch. 15 [team: add section numbers]).
+All formulas are in `pricing.py`. Black-Scholes-Merton for European options on a non-dividend-paying stock (Hull, Options, Futures, and Other Derivatives, 11th ed., Ch. 15: Sec. 15.8 for the pricing formulas, Sec. 15.11 for implied volatility).
 - **Implied volatility:** the sigma that makes the Black-Scholes call price equal the market price, found by bisection (price rises with sigma, so the answer is unique). Prices outside the no-arbitrage bounds are rejected.
 - **Realized volatility:** sample standard deviation of daily log returns times √252 (252 trading days per year).
 - **Straddle:** call + put at the same strike. Payoff at expiry |S_T − K|. Long P&L = payoff − premium·e^(rT); short is the negative. Breakevens K ± premium·e^(rT).
