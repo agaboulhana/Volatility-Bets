@@ -10,7 +10,7 @@ import pytest
 
 from pricing import bs_call, bs_put
 
-# Hull, Options, Futures, and Other Derivatives (11th ed.), Ch. 15 worked example:
+# Hull, Options, Futures, and Other Derivatives (11th ed.), Ch. 15, Sec. 15.8 worked example:
 # S0 = 42, K = 40, r = 10%, sigma = 20%, T = 0.5 years -> c = 4.76, p = 0.81
 S, K, R, SIGMA, T = 42.0, 40.0, 0.10, 0.20, 0.5
 
