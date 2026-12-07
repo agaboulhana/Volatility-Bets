@@ -3,6 +3,8 @@
 Run locally or in a Codespace with:  streamlit run app.py
 Streamlit reruns this whole script on every click or input change. See docs/streamlit.md.
 All formulas live in pricing.py; this file only collects inputs and shows results.
+Everything in the "Look and feel" section is display only: it changes how the page looks,
+not what it computes.
 """
 import altair as alt
 import pandas as pd
@@ -12,6 +14,104 @@ from pricing import (implied_vol, realized_vol, straddle_breakevens, straddle_pn
                      straddle_price, strangle_breakevens, strangle_pnl, strangle_price)
 
 st.set_page_config(page_title="Volatility bets", page_icon="📈", layout="centered")
+
+# ---------------------------------------------------------------- Look and feel (display only)
+NAVY, BLUE, LIGHT, GREEN, RED, ORANGE = "#00205B", "#13418F", "#EEF2F8", "#1B7F4B", "#B42318", "#E07B00"
+
+st.markdown(f"""
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+html, body, .stApp, .stMarkdown, p, label, input, textarea, button, h1, h2, h3 {{
+    font-family: 'Inter', 'Segoe UI', sans-serif;
+}}
+.stApp {{ background: linear-gradient(180deg, #F6F8FC 0%, #FFFFFF 320px); }}
+.block-container {{ padding-top: 4rem; padding-bottom: 3rem; max-width: 960px; }}
+
+/* Sidebar */
+[data-testid="stSidebar"] {{ background: {NAVY}; }}
+[data-testid="stSidebar"] h1, [data-testid="stSidebar"] h2, [data-testid="stSidebar"] h3,
+[data-testid="stSidebar"] p, [data-testid="stSidebar"] li, [data-testid="stSidebar"] strong,
+[data-testid="stSidebar"] span {{ color: #FFFFFF; }}
+[data-testid="stSidebar"] hr {{ border-color: rgba(255,255,255,0.2); }}
+[data-testid="stSidebar"] li {{ margin-bottom: 6px; }}
+
+/* Header banner */
+.hero {{
+    background: linear-gradient(135deg, {NAVY} 0%, {BLUE} 100%);
+    color: white; border-radius: 20px; padding: 30px 34px; margin-bottom: 20px;
+    box-shadow: 0 10px 30px rgba(0, 32, 91, 0.25);
+}}
+.hero .eyebrow {{ text-transform: uppercase; letter-spacing: 2px; font-size: 0.75rem;
+    color: #9FB6E0; font-weight: 700; margin-bottom: 4px; }}
+.hero h1 {{ color: white; font-size: 2.5rem; font-weight: 800; margin: 0 0 8px 0; padding: 0; }}
+.hero p {{ color: #DCE6F7; font-size: 1.05rem; margin: 0 0 14px 0; line-height: 1.5; }}
+.chip {{
+    display: inline-block; background: rgba(255,255,255,0.14); color: white;
+    border: 1px solid rgba(255,255,255,0.25); border-radius: 999px;
+    padding: 3px 12px; margin: 4px 6px 0 0; font-size: 0.8rem;
+}}
+
+/* Tabs as pills */
+.stTabs [data-baseweb="tab-list"] {{ gap: 8px; background: {LIGHT}; padding: 6px;
+    border-radius: 14px; }}
+.stTabs [data-baseweb="tab"] {{ border-radius: 10px; padding: 10px 18px; font-weight: 600;
+    height: auto; }}
+.stTabs [aria-selected="true"] {{ background: {NAVY}; }}
+.stTabs [aria-selected="true"] p {{ color: white; }}
+.stTabs [data-baseweb="tab-highlight"], .stTabs [data-baseweb="tab-border"] {{ display: none; }}
+
+/* Step headers */
+.step-row {{ display: flex; align-items: center; gap: 12px; margin: 14px 0 2px 0; }}
+.step {{ background: {NAVY}; color: white; border-radius: 10px; min-width: 34px; height: 34px;
+    display: flex; align-items: center; justify-content: center; font-weight: 800; }}
+.step-title {{ font-size: 1.35rem; font-weight: 700; color: {NAVY}; }}
+.step-sub {{ color: #4A5568; margin: 2px 0 12px 46px; }}
+
+/* Result cards */
+[data-testid="stMetric"] {{
+    background: white; border: 1px solid #D5DEEC; border-left: 5px solid {NAVY};
+    border-radius: 14px; padding: 14px 18px; box-shadow: 0 4px 12px rgba(0, 32, 91, 0.07);
+}}
+[data-testid="stMetricValue"] {{ color: {NAVY}; font-weight: 800; }}
+[data-testid="stMetricLabel"] p {{ font-weight: 600; color: #4A5568; }}
+
+/* Input panels */
+[data-testid="stVerticalBlockBorderWrapper"] {{ border-radius: 16px; background: white;
+    box-shadow: 0 4px 14px rgba(0, 32, 91, 0.06); }}
+
+/* Verdict box */
+.verdict {{ border-radius: 18px; padding: 22px 26px; margin: 10px 0 16px 0; color: white;
+    box-shadow: 0 8px 22px rgba(0,0,0,0.15); }}
+.verdict .label {{ text-transform: uppercase; letter-spacing: 2px; font-size: 0.75rem;
+    opacity: 0.85; font-weight: 700; }}
+.verdict .big {{ font-size: 1.8rem; font-weight: 800; letter-spacing: 0.5px; margin: 2px 0; }}
+.verdict .why {{ font-size: 1rem; opacity: 0.95; }}
+
+/* Explanation note */
+.note {{ background: {LIGHT}; border-radius: 12px; padding: 12px 16px; color: #2D3748;
+    font-size: 0.93rem; margin: 6px 0 10px 0; border: 1px solid #D5DEEC; }}
+
+/* Footer */
+.footer {{ text-align: center; color: #718096; font-size: 0.85rem; margin-top: 40px;
+    padding-top: 16px; border-top: 1px solid #E2E8F0; }}
+</style>
+""", unsafe_allow_html=True)
+
+
+def step_header(number, title, subtitle):
+    """Numbered section header with a one-line explanation (display only)."""
+    st.markdown(
+        f'<div class="step-row"><div class="step">{number}</div>'
+        f'<div class="step-title">{title}</div></div>'
+        f'<div class="step-sub">{subtitle}</div>',
+        unsafe_allow_html=True,
+    )
+
+
+def note(text):
+    """Light-blue explanation box (display only)."""
+    st.markdown(f'<div class="note">💡 {text}</div>', unsafe_allow_html=True)
+
 
 # ---------------------------------------------------------------- Sidebar: how to use + glossary
 with st.sidebar:
@@ -35,57 +135,10 @@ with st.sidebar:
         "- **Breakeven:** the stock price at expiry where profit is exactly zero."
     )
 
-# ---------------------------------------------------------------- Look and feel (display only)
-NAVY, LIGHT, GREEN, RED = "#00205B", "#EEF2F8", "#1B7F4B", "#B42318"
-st.markdown(f"""
-<style>
-.block-container {{ padding-top: 2rem; max-width: 920px; }}
-.hero {{
-    background: linear-gradient(135deg, {NAVY} 0%, #13418F 100%);
-    color: white; border-radius: 18px; padding: 28px 32px; margin-bottom: 18px;
-    box-shadow: 0 8px 24px rgba(0, 32, 91, 0.25);
-}}
-.hero h1 {{ color: white; font-size: 2.4rem; margin: 0 0 6px 0; padding: 0; }}
-.hero p {{ color: #DCE6F7; font-size: 1.05rem; margin: 0 0 14px 0; }}
-.chip {{
-    display: inline-block; background: rgba(255,255,255,0.14); color: white;
-    border: 1px solid rgba(255,255,255,0.25); border-radius: 999px;
-    padding: 3px 12px; margin: 4px 6px 0 0; font-size: 0.82rem;
-}}
-.step {{
-    display: inline-block; background: {NAVY}; color: white; border-radius: 999px;
-    width: 30px; height: 30px; line-height: 30px; text-align: center;
-    font-weight: 700; margin-right: 10px;
-}}
-.step-title {{ font-size: 1.35rem; font-weight: 700; color: {NAVY}; margin: 8px 0 2px 0; }}
-.step-sub {{ color: #4A5568; margin: 0 0 10px 40px; }}
-[data-testid="stMetric"] {{
-    background: {LIGHT}; border: 1px solid #D5DEEC; border-radius: 14px;
-    padding: 14px 18px; box-shadow: 0 2px 6px rgba(0, 32, 91, 0.06);
-}}
-[data-testid="stMetricValue"] {{ color: {NAVY}; font-weight: 700; }}
-.verdict {{
-    border-radius: 16px; padding: 20px 24px; margin: 10px 0 16px 0; color: white;
-    box-shadow: 0 6px 18px rgba(0,0,0,0.15);
-}}
-.verdict .big {{ font-size: 1.7rem; font-weight: 800; letter-spacing: 0.5px; }}
-.verdict .why {{ font-size: 1rem; opacity: 0.92; margin-top: 4px; }}
-.stTabs [data-baseweb="tab"] {{ font-size: 1.05rem; font-weight: 600; padding: 10px 18px; }}
-</style>
-""", unsafe_allow_html=True)
-
-
-def step_header(number, title, subtitle):
-    """Numbered section header with a one-line explanation (display only)."""
-    st.markdown(
-        f'<div class="step-title"><span class="step">{number}</span>{title}</div>'
-        f'<div class="step-sub">{subtitle}</div>',
-        unsafe_allow_html=True,
-    )
-
-
+# ---------------------------------------------------------------- Header
 st.markdown("""
 <div class="hero">
+  <div class="eyebrow">MSF 8615 Derivatives · Villanova</div>
   <h1>📈 Volatility bets</h1>
   <p>Is an option's price implying more or less volatility than the stock actually shows,
   and what does a straddle or strangle pay if you bet on it?</p>
@@ -106,20 +159,43 @@ with st.expander("New here? What this app does, in plain English"):
         "the bet pays at expiry."
     )
 
-tab_bet, tab_explore = st.tabs(["Straddle bet: implied vs realized", "Payoff explorer"])
+tab_bet, tab_explore = st.tabs(["📊  Straddle bet: implied vs realized", "🧪  Payoff explorer"])
 
 
 def pnl_chart(grid, pnl, breakevens, S):
-    """Line chart of P&L at expiry with the breakevens and today's price marked."""
+    """Profit chart at expiry: green where you make money, red where you lose,
+    with the breakevens and today's price marked."""
     df = pd.DataFrame({"Stock price at expiry": grid, "Profit per share": pnl})
+    df["gain"] = df["Profit per share"].clip(lower=0)
+    df["loss"] = df["Profit per share"].clip(upper=0)
+    x = alt.X("Stock price at expiry", title="Stock price at expiry (per share)")
+    gain = alt.Chart(df).mark_area(color=GREEN, opacity=0.18).encode(x=x, y="gain")
+    loss = alt.Chart(df).mark_area(color=RED, opacity=0.18).encode(x=x, y="loss")
     line = alt.Chart(df).mark_line(color=NAVY, strokeWidth=3).encode(
-        x="Stock price at expiry", y="Profit per share")
+        x=x, y=alt.Y("Profit per share", title="Profit per share"),
+        tooltip=[alt.Tooltip("Stock price at expiry", format=",.2f"),
+                 alt.Tooltip("Profit per share", format=",.2f")])
     marks = pd.DataFrame({"x": [*breakevens, S], "label": ["Breakeven", "Breakeven", "Today's price"]})
-    rules = alt.Chart(marks).mark_rule(strokeDash=[4, 4], strokeWidth=2).encode(
-        x="x", color=alt.Color("label", title=None,
-                               scale=alt.Scale(domain=["Breakeven", "Today's price"], range=["#E07B00", "#6B7280"])))
-    zero = alt.Chart(pd.DataFrame({"y": [0]})).mark_rule(color="gray").encode(y="y")
-    return (line + rules + zero).properties(height=320)
+    rules = alt.Chart(marks).mark_rule(strokeDash=[5, 4], strokeWidth=2).encode(
+        x="x", color=alt.Color("label", title=None, legend=alt.Legend(orient="top"),
+                               scale=alt.Scale(domain=["Breakeven", "Today's price"],
+                                               range=[ORANGE, "#6B7280"])))
+    zero = alt.Chart(pd.DataFrame({"y": [0]})).mark_rule(color="#A0AEC0").encode(y="y")
+    return (gain + loss + line + rules + zero).properties(height=340).configure_view(strokeWidth=0)
+
+
+def vol_compare_chart(iv, rv):
+    """Two bars: implied vs realized volatility, side by side (display only)."""
+    df = pd.DataFrame({"Volatility": ["Implied (market)", "Realized (stock)"], "Percent": [iv * 100, rv * 100]})
+    bars = alt.Chart(df).mark_bar(cornerRadiusEnd=6, height=28).encode(
+        x=alt.X("Percent", title="% per year"),
+        y=alt.Y("Volatility", title=None, sort=None),
+        color=alt.Color("Volatility", legend=None,
+                        scale=alt.Scale(domain=["Implied (market)", "Realized (stock)"], range=[NAVY, ORANGE])),
+        tooltip=[alt.Tooltip("Percent", format=".2f")])
+    text = bars.mark_text(align="left", dx=6, fontWeight="bold").encode(
+        text=alt.Text("Percent", format=".1f"), color=alt.value("#2D3748"))
+    return (bars + text).properties(height=110).configure_view(strokeWidth=0)
 
 
 # ---------------------------------------------------------------- Tab 1
@@ -146,42 +222,44 @@ def straddle_bet_tab():
         return
     st.metric("Implied volatility", f"{iv:.2%}",
               help="Found by trying volatilities until the Black-Scholes price equals the market price.")
-    st.caption(
-        "What this means: the option is priced as if the stock will move about this much per year. "
-        "A higher option price means the market expects bigger moves."
-    )
+    note("The option is priced as if the stock will move about this much per year. "
+         "A higher option price means the market expects bigger moves.")
 
-    st.divider()
     step_header(2, "How volatile has the stock actually been?",
                 "Paste or upload recent daily closing prices, or type in the volatility you expect.")
-    source = st.radio(
-        "Realized volatility from",
-        ["Closing prices I paste or upload", "A number I enter (scenario)"],
-        horizontal=True,
-    )
-    rv = None
-    if source.startswith("Closing"):
-        up = st.file_uploader("CSV with a 'Close' column, oldest first", type="csv")
-        pasted = st.text_area("...or paste closing prices, one per line, oldest first")
-        try:
-            if up is not None:
-                closes = pd.read_csv(up)["Close"].dropna().astype(float).tolist()
-            else:
-                closes = [float(x) for x in pasted.replace(",", "\n").split() if x.strip()]
-            if closes:
-                rv = realized_vol(closes)
-                st.caption(f"{len(closes)} prices, {len(closes) - 1} daily log returns, annualized with √252.")
-        except (ValueError, KeyError) as err:
-            st.error(f"Could not compute realized volatility: {err}")
-    else:
-        rv = st.number_input("Realized volatility you expect (% per year)", value=20.0, min_value=0.1) / 100
-        st.warning("Scenario: this realized volatility is your assumption, not observed data.")
+    box2 = st.container(border=True)
+    with box2:
+        source = st.radio(
+            "Realized volatility from",
+            ["Closing prices I paste or upload", "A number I enter (scenario)"],
+            horizontal=True,
+        )
+        rv = None
+        if source.startswith("Closing"):
+            up = st.file_uploader("CSV with a 'Close' column, oldest first", type="csv")
+            pasted = st.text_area("...or paste closing prices, one per line, oldest first")
+            try:
+                if up is not None:
+                    closes = pd.read_csv(up)["Close"].dropna().astype(float).tolist()
+                else:
+                    closes = [float(x) for x in pasted.replace(",", "\n").split() if x.strip()]
+                if closes:
+                    rv = realized_vol(closes)
+                    st.caption(f"{len(closes)} prices, {len(closes) - 1} daily log returns, annualized with √252.")
+            except (ValueError, KeyError) as err:
+                st.error(f"Could not compute realized volatility: {err}")
+        else:
+            rv = st.number_input("Realized volatility you expect (% per year)", value=20.0, min_value=0.1) / 100
+            st.warning("Scenario: this realized volatility is your assumption, not observed data.")
 
     if rv is None:
         return
-    st.metric("Realized volatility", f"{rv:.2%}", delta=f"{rv - iv:+.2%} vs implied", delta_color="off")
+    v1, v2 = st.columns(2)
+    v1.metric("Implied volatility", f"{iv:.2%}", help="What the option price says.")
+    v2.metric("Realized volatility", f"{rv:.2%}", delta=f"{rv - iv:+.2%} vs implied", delta_color="off",
+              help="What the stock actually does (or your scenario).")
+    st.altair_chart(vol_compare_chart(iv, rv), width="stretch")
 
-    st.divider()
     step_header(3, "The bet", "Compare the two volatilities and see what the trade pays at expiry.")
     position = "long" if rv > iv else "short"
     if rv > iv:
@@ -193,8 +271,8 @@ def straddle_bet_tab():
         why = (f"Realized volatility ({rv:.1%}) is at or below implied ({iv:.1%}). "
                "Options look expensive, so the bet is that the stock moves less than the market expects.")
     st.markdown(
-        f'<div class="verdict" style="background:{color}"><div class="big">{verdict}</div>'
-        f'<div class="why">{why}</div></div>',
+        f'<div class="verdict" style="background:{color}"><div class="label">The model suggests</div>'
+        f'<div class="big">{verdict}</div><div class="why">{why}</div></div>',
         unsafe_allow_html=True,
     )
 
@@ -208,6 +286,10 @@ def straddle_bet_tab():
               help="What the same straddle would be worth if the market used your realized volatility.")
     m3.metric("Edge per share", f"${abs(fair - premium):,.2f}",
               help="The gap between the two: how mispriced the straddle looks to the model.")
+    st.caption(
+        f"Per contract (×100): cost \\${premium * 100:,.2f} · model value \\${fair * 100:,.2f} · "
+        f"edge \\${abs(fair - premium) * 100:,.2f}"
+    )
     st.write(
         f"A {position} straddle breaks even at expiry if the stock ends below **\\${lo:,.2f}** "
         f"or above **\\${hi:,.2f}** (a long straddle profits outside that range, a short one inside it). "
@@ -217,11 +299,10 @@ def straddle_bet_tab():
     grid = [S * (0.6 + 0.8 * i / 200) for i in range(201)]
     st.altair_chart(pnl_chart(grid, [straddle_pnl(x, K, premium, r, T, position) for x in grid], (lo, hi), S),
                     width="stretch")
-    st.caption(
-        "How to read this chart: the line is your profit or loss per share at expiry for each possible "
-        "stock price. Above the gray line you make money; below it you lose. The dashed lines mark the "
-        "breakevens and today's stock price. Multiply by 100 for one contract."
-    )
+    note("How to read this chart: the navy line is your profit or loss per share at expiry for each "
+         "possible stock price. Green shading is where you make money, red is where you lose. The "
+         "dashed lines mark the breakevens and today's price. Hover over the line to see exact numbers. "
+         "Multiply by 100 for one contract.")
 
 
 with tab_bet:
@@ -232,25 +313,27 @@ with tab_explore:
     step_header("✎", "Try it yourself",
                 "Pick a strategy and a side, then change the inputs and watch the chart. "
                 "All inputs here are hypothetical.")
-    strategy = st.radio("Strategy", ["Straddle", "Strangle"], horizontal=True)
-    side = st.radio("Position", ["long", "short"], horizontal=True,
-                    help="Long volatility profits from a big move; short volatility profits if the stock stays put.")
-    box2 = st.container(border=True)
-    c1, c2 = box2.columns(2)
-    with c1:
-        S2 = st.number_input("Stock price S (\\$)", value=100.0, min_value=0.01, key="S2")
-        sigma = st.number_input("Volatility sigma (% per year)", value=25.0, min_value=0.1, key="v2") / 100
-        T2 = st.number_input("Days to expiry (calendar)", value=30, min_value=1, key="T2") / 365
-    with c2:
-        r2 = st.number_input("Risk-free rate r (% per year)", value=4.0, key="r2") / 100
-        if strategy == "Straddle":
-            Kp = Kc = st.number_input("Strike K (\\$)", value=100.0, min_value=0.01, key="K2")
-        else:
-            Kp = st.number_input("Put strike (\\$)", value=95.0, min_value=0.01)
-            Kc = st.number_input("Call strike (\\$)", value=105.0, min_value=0.01)
-            if Kp > Kc:
-                st.error("The put strike must not be above the call strike.")
-                st.stop()
+    box3 = st.container(border=True)
+    with box3:
+        p1, p2 = st.columns(2)
+        strategy = p1.radio("Strategy", ["Straddle", "Strangle"], horizontal=True)
+        side = p2.radio("Position", ["long", "short"], horizontal=True,
+                        help="Long volatility profits from a big move; short volatility profits if the stock stays put.")
+        c1, c2 = st.columns(2)
+        with c1:
+            S2 = st.number_input("Stock price S (\\$)", value=100.0, min_value=0.01, key="S2")
+            sigma = st.number_input("Volatility sigma (% per year)", value=25.0, min_value=0.1, key="v2") / 100
+            T2 = st.number_input("Days to expiry (calendar)", value=30, min_value=1, key="T2") / 365
+        with c2:
+            r2 = st.number_input("Risk-free rate r (% per year)", value=4.0, key="r2") / 100
+            if strategy == "Straddle":
+                Kp = Kc = st.number_input("Strike K (\\$)", value=100.0, min_value=0.01, key="K2")
+            else:
+                Kp = st.number_input("Put strike (\\$)", value=95.0, min_value=0.01)
+                Kc = st.number_input("Call strike (\\$)", value=105.0, min_value=0.01)
+                if Kp > Kc:
+                    st.error("The put strike must not be above the call strike.")
+                    st.stop()
 
     if strategy == "Straddle":
         prem = straddle_price(S2, Kc, r2, sigma, T2)
@@ -269,9 +352,15 @@ with tab_explore:
     st.write(f"Maximum loss for a {side} {strategy.lower()}: {worst}.")
     grid2 = [S2 * (0.6 + 0.8 * i / 200) for i in range(201)]
     st.altair_chart(pnl_chart(grid2, [pnl_fn(x) for x in grid2], (lo2, hi2), S2), width="stretch")
-    st.caption(
-        "How to read this chart: a long position is a V. You pay the premium up front and profit if the "
-        "stock moves far in either direction. A short position is the upside-down V. You collect the premium "
-        "and keep it only if the stock stays between the breakevens. A strangle has a flat bottom (or top) "
-        "between its two strikes: it costs less than a straddle but needs a bigger move to pay off."
-    )
+    note("How to read this chart: a long position is a V. You pay the premium up front and profit if the "
+         "stock moves far in either direction. A short position is the upside-down V. You collect the "
+         "premium and keep it only if the stock stays between the breakevens. A strangle has a flat bottom "
+         "(or top) between its two strikes: it costs less than a straddle but needs a bigger move to pay off.")
+
+# ---------------------------------------------------------------- Footer
+st.markdown(
+    '<div class="footer">Built for MSF 8615 Derivatives, Villanova University · '
+    'Isabella Auletto, Amina Aboulhana, Alaina Rongione<br>'
+    'Black-Scholes-Merton model. For learning, not investment advice.</div>',
+    unsafe_allow_html=True,
+)
