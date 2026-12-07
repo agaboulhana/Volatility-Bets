@@ -11,7 +11,30 @@ import streamlit as st
 from pricing import (implied_vol, realized_vol, straddle_breakevens, straddle_pnl,
                      straddle_price, strangle_breakevens, strangle_pnl, strangle_price)
 
-st.set_page_config(page_title="Volatility bets", page_icon="📈")
+st.set_page_config(page_title="Volatility bets", page_icon="📈", layout="centered")
+
+# ---------------------------------------------------------------- Sidebar: how to use + glossary
+with st.sidebar:
+    st.header("How to use this app")
+    st.markdown(
+        "1. **Straddle bet tab:** enter an option's market price. The app finds the volatility "
+        "the market is pricing in, compares it with how much the stock really moves, and suggests "
+        "a bet.\n"
+        "2. **Payoff explorer tab:** try straddles and strangles yourself and watch the profit chart change."
+    )
+    st.divider()
+    st.header("Key terms")
+    st.markdown(
+        "- **Volatility:** how much a stock bounces around, as a % per year.\n"
+        "- **Implied volatility:** the volatility baked into an option's price.\n"
+        "- **Realized volatility:** how much the stock actually moved, from past prices.\n"
+        "- **Straddle:** a call and a put at the same strike. Pays off on a big move either way.\n"
+        "- **Strangle:** like a straddle but with two strikes. Cheaper, needs a bigger move.\n"
+        "- **Long:** you buy it. You pay the premium and want a big move.\n"
+        "- **Short:** you sell it. You collect the premium and want the stock to stay put.\n"
+        "- **Breakeven:** the stock price at expiry where profit is exactly zero."
+    )
+
 st.title("Volatility bets")
 st.caption(
     "Is an option's price implying more or less volatility than the stock actually shows, "
@@ -21,6 +44,15 @@ st.info(
     "Model assumptions: Black-Scholes-Merton, European options, no dividends, constant "
     "volatility and interest rate. Prices are per share; one US equity option contract is 100 shares."
 )
+
+with st.expander("New here? What this app does, in plain English"):
+    st.markdown(
+        "An option's price tells you how much the market **expects** a stock to move. "
+        "If you think the stock will move **more** than that, options are cheap: buy a straddle. "
+        "If you think it will move **less**, options are expensive: sell a straddle. "
+        "This app measures both numbers, tells you which bet that points to, and shows what "
+        "the bet pays at expiry."
+    )
 
 tab_bet, tab_explore = st.tabs(["Straddle bet: implied vs realized", "Payoff explorer"])
 
@@ -56,9 +88,19 @@ def straddle_bet_tab():
     except ValueError as err:
         st.error(f"No implied volatility for these inputs: {err}")
         return
-    st.metric("Implied volatility", f"{iv:.2%}")
+    st.metric("Implied volatility", f"{iv:.2%}",
+              help="Found by trying volatilities until the Black-Scholes price equals the market price.")
+    st.caption(
+        "What this means: the option is priced as if the stock will move about this much per year. "
+        "A higher option price means the market expects bigger moves."
+    )
 
+    st.divider()
     st.subheader("2. How volatile has the stock actually been?")
+    st.write(
+        "Now measure how much the stock really moves. Paste or upload recent daily closing prices, "
+        "or type in the volatility you expect."
+    )
     source = st.radio(
         "Realized volatility from",
         ["Closing prices I paste or upload", "A number I enter (scenario)"],
@@ -86,6 +128,7 @@ def straddle_bet_tab():
         return
     st.metric("Realized volatility", f"{rv:.2%}", delta=f"{rv - iv:+.2%} vs implied", delta_color="off")
 
+    st.divider()
     st.subheader("3. The bet")
     position = "long" if rv > iv else "short"
     if rv > iv:
@@ -97,9 +140,12 @@ def straddle_bet_tab():
     fair = straddle_price(S, K, r, rv, T)
     lo, hi = straddle_breakevens(K, premium, r, T)
     m1, m2, m3 = st.columns(3)
-    m1.metric("Straddle cost at implied vol", f"${premium:,.2f}")
-    m2.metric("Straddle value at realized vol", f"${fair:,.2f}")
-    m3.metric("Edge per share", f"${abs(fair - premium):,.2f}")
+    m1.metric("Straddle cost at implied vol", f"${premium:,.2f}",
+              help="What the call and put cost together at today's market price, per share.")
+    m2.metric("Straddle value at realized vol", f"${fair:,.2f}",
+              help="What the same straddle would be worth if the market used your realized volatility.")
+    m3.metric("Edge per share", f"${abs(fair - premium):,.2f}",
+              help="The gap between the two: how mispriced the straddle looks to the model.")
     st.write(
         f"A {position} straddle breaks even at expiry if the stock ends below **\\${lo:,.2f}** "
         f"or above **\\${hi:,.2f}** (a long straddle profits outside that range, a short one inside it). "
@@ -109,6 +155,11 @@ def straddle_bet_tab():
     grid = [S * (0.6 + 0.8 * i / 200) for i in range(201)]
     st.altair_chart(pnl_chart(grid, [straddle_pnl(x, K, premium, r, T, position) for x in grid], (lo, hi), S),
                     width="stretch")
+    st.caption(
+        "How to read this chart: the line is your profit or loss per share at expiry for each possible "
+        "stock price. Above the gray line you make money; below it you lose. The dashed lines mark the "
+        "breakevens and today's stock price. Multiply by 100 for one contract."
+    )
 
 
 with tab_bet:
@@ -116,7 +167,11 @@ with tab_bet:
 
 # ---------------------------------------------------------------- Tab 2
 with tab_explore:
-    st.write("Compare long and short straddles and strangles. All inputs here are hypothetical.")
+    st.subheader("Try it yourself")
+    st.write(
+        "Pick a strategy and a side, then change the inputs and watch the chart. "
+        "All inputs here are hypothetical."
+    )
     strategy = st.radio("Strategy", ["Straddle", "Strangle"], horizontal=True)
     side = st.radio("Position", ["long", "short"], horizontal=True,
                     help="Long volatility profits from a big move; short volatility profits if the stock stays put.")
@@ -153,3 +208,9 @@ with tab_explore:
     st.write(f"Maximum loss for a {side} {strategy.lower()}: {worst}.")
     grid2 = [S2 * (0.6 + 0.8 * i / 200) for i in range(201)]
     st.altair_chart(pnl_chart(grid2, [pnl_fn(x) for x in grid2], (lo2, hi2), S2), width="stretch")
+    st.caption(
+        "How to read this chart: a long position is a V. You pay the premium up front and profit if the "
+        "stock moves far in either direction. A short position is the upside-down V. You collect the premium "
+        "and keep it only if the stock stays between the breakevens. A strangle has a flat bottom (or top) "
+        "between its two strikes: it costs less than a straddle but needs a bigger move to pay off."
+    )
