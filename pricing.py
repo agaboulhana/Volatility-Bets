@@ -4,7 +4,7 @@ Keep this file free of Streamlit code so every function can be tested with pytes
 Units: S and K in index points or dollars, r and sigma as decimals per year
 (0.05, not 5), T in years.
 """
-from math import erf, exp, log, sqrt
+from math import erf, exp, log, pi, sqrt
 
 
 def norm_cdf(x: float) -> float:
@@ -132,3 +132,41 @@ def strangle_breakevens(K_put: float, K_call: float, premium: float, r: float = 
     """Expiry prices where a long strangle breaks even: K_put minus and K_call plus the grown premium."""
     cost = premium * exp(r * T)
     return K_put - cost, K_call + cost
+
+
+def norm_pdf(x: float) -> float:
+    """Standard normal density n(x)."""
+    return exp(-0.5 * x * x) / sqrt(2.0 * pi)
+
+
+def straddle_vega(S: float, K: float, r: float, sigma: float, T: float) -> float:
+    """Vega of a long straddle per share: change in price for a 1.00 (100 vol point) change in sigma.
+
+    A call and a put with the same strike have the same vega, S * n(d1) * sqrt(T), so the
+    straddle's vega is twice that. Divide by 100 for the change per 1 vol point.
+    """
+    d1, _ = bs_d1_d2(S, K, r, sigma, T)
+    return 2.0 * S * norm_pdf(d1) * sqrt(T)
+
+
+def straddle_theta(S: float, K: float, r: float, sigma: float, T: float) -> float:
+    """Theta of a long straddle per share, per year (negative: the position loses value as time passes).
+
+    Call theta + put theta = -S n(d1) sigma / sqrt(T) - r K e^(-rT) (2 N(d2) - 1).
+    Divide by 365 for the change per calendar day.
+    """
+    d1, d2 = bs_d1_d2(S, K, r, sigma, T)
+    return -S * norm_pdf(d1) * sigma / sqrt(T) - r * K * exp(-r * T) * (2.0 * norm_cdf(d2) - 1.0)
+
+
+def suggest_trade(iv: float, rv: float, band: float = 0.01) -> str:
+    """Which straddle bet the volatility gap points to: 'long', 'short' or 'none'.
+
+    'none' when realized and implied volatility are within `band` of each other
+    (0.01 = 1 vol point), because a gap that small is likely eaten by trading costs.
+    """
+    if band < 0:
+        raise ValueError("band must not be negative")
+    if abs(rv - iv) < band:
+        return "none"
+    return "long" if rv > iv else "short"
