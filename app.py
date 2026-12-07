@@ -54,9 +54,10 @@ html, body, .stApp, .stMarkdown, p, label, input, textarea, button, h1, h2, h3 {
 /* Tabs as pills */
 .stTabs [data-baseweb="tab-list"] {{ gap: 8px; background: {LIGHT}; padding: 6px;
     border-radius: 14px; }}
-.stTabs [data-baseweb="tab"] {{ border-radius: 10px; padding: 10px 18px; font-weight: 600;
-    height: auto; }}
-.stTabs [aria-selected="true"] {{ background: {NAVY}; }}
+.stTabs [data-baseweb="tab"] {{ border-radius: 10px !important; padding: 10px 20px !important;
+    font-weight: 600; height: auto; }}
+.stTabs [data-baseweb="tab"][aria-selected="true"] {{ background: {NAVY} !important;
+    border-radius: 10px !important; padding: 10px 20px !important; }}
 .stTabs [aria-selected="true"] p {{ color: white; }}
 .stTabs [data-baseweb="tab-highlight"], .stTabs [data-baseweb="tab-border"] {{ display: none; }}
 
