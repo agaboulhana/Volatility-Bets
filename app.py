@@ -6,17 +6,27 @@ All formulas live in pricing.py; this file only collects inputs and shows result
 Everything in the "Look and feel" section is display only: it changes how the page looks,
 not what it computes.
 """
+from math import exp
+from pathlib import Path
+
 import altair as alt
 import pandas as pd
 import streamlit as st
 
 from pricing import (implied_vol, realized_vol, straddle_breakevens, straddle_pnl,
-                     straddle_price, strangle_breakevens, strangle_pnl, strangle_price)
+                     straddle_price, straddle_theta, straddle_vega, strangle_breakevens,
+                     strangle_pnl, strangle_price, suggest_trade)
+
+SAMPLE_FILE = Path(__file__).parent / "data" / "sample_closes_synthetic.csv"
+NO_TRADE_BAND = 0.01   # 1 vol point: a smaller gap between realized and implied is "no clear edge"
+MIN_RETURNS = 20       # fewer daily returns than this gives an unreliable realized volatility
+ATM_TOLERANCE = 0.05   # warn when the strike is more than 5% away from the stock price
 
 st.set_page_config(page_title="Volatility bets", page_icon="📈", layout="centered")
 
 # ---------------------------------------------------------------- Look and feel (display only)
 NAVY, BLUE, LIGHT, GREEN, RED, ORANGE = "#00205B", "#13418F", "#EEF2F8", "#1B7F4B", "#B42318", "#E07B00"
+GRAY = "#4A5568"
 
 st.markdown(f"""
 <style>
@@ -159,6 +169,14 @@ with st.expander("New here? What this app does, in plain English"):
 tab_bet, tab_explore = st.tabs(["📊  Straddle bet: implied vs realized", "🧪  Payoff explorer"])
 
 
+def price_grid(S, lo, hi, n=200):
+    """Stock prices for the profit chart: 60% to 140% of today's price, widened so both
+    breakevens always appear on the chart (display only)."""
+    left = max(0.0, min(0.6 * S, lo - 0.05 * S))
+    right = max(1.4 * S, hi + 0.05 * S)
+    return [left + (right - left) * i / n for i in range(n + 1)]
+
+
 def pnl_chart(grid, pnl, breakevens, S):
     """Profit chart at expiry: green where you make money, red where you lose,
     with the breakevens and today's price marked."""
@@ -211,6 +229,10 @@ def straddle_bet_tab():
         call_px = st.number_input("Call market price (\\$ per share)", value=4.00, min_value=0.01, key="c1")
     T = T_days / 365
     st.caption(f"Time to expiry: {T_days} days / 365 = {T:.4f} years.")
+    if abs(K / S - 1) > ATM_TOLERANCE:
+        st.warning(f"The strike is {K / S - 1:+.1%} away from the stock price. This step expects an "
+                   "at-the-money call (strike close to the stock price), so the implied volatility "
+                   "may not represent the straddle well.")
 
     try:
         iv = implied_vol(call_px, S, K, r, T, "call")
@@ -228,7 +250,7 @@ def straddle_bet_tab():
     with box2:
         source = st.radio(
             "Realized volatility from",
-            ["Closing prices I paste or upload", "A number I enter (scenario)"],
+            ["Closing prices I paste or upload", "Sample data (synthetic)", "A number I enter (scenario)"],
             horizontal=True,
         )
         rv = None
@@ -243,8 +265,18 @@ def straddle_bet_tab():
                 if closes:
                     rv = realized_vol(closes)
                     st.caption(f"{len(closes)} prices, {len(closes) - 1} daily log returns, annualized with √252.")
+                    if len(closes) - 1 < MIN_RETURNS:
+                        st.warning(f"Only {len(closes) - 1} daily returns. With fewer than {MIN_RETURNS}, "
+                                   "realized volatility is a rough estimate; add more prices if you can.")
             except (ValueError, KeyError) as err:
                 st.error(f"Could not compute realized volatility: {err}")
+        elif source.startswith("Sample"):
+            sample = pd.read_csv(SAMPLE_FILE)
+            closes = sample["Close"].astype(float).tolist()
+            rv = realized_vol(closes)
+            st.warning(f"Sample file data/{SAMPLE_FILE.name}: SYNTHETIC prices, not real market data. "
+                       f"{len(closes)} daily closes dated {sample['Date'].iloc[0]} to {sample['Date'].iloc[-1]}, "
+                       "generated on 2026-12-07 by data/make_sample_data.py (25% volatility, fixed seed).")
         else:
             rv = st.number_input("Realized volatility you expect (% per year)", value=20.0, min_value=0.1) / 100
             st.warning("Scenario: this realized volatility is your assumption, not observed data.")
@@ -258,15 +290,21 @@ def straddle_bet_tab():
     st.altair_chart(vol_compare_chart(iv, rv), width="stretch")
 
     step_header(3, "The bet", "Compare the two volatilities and see what the trade pays at expiry.")
+    trade = suggest_trade(iv, rv, NO_TRADE_BAND)
     position = "long" if rv > iv else "short"
-    if rv > iv:
+    if trade == "long":
         verdict, color = "BUY THE STRADDLE", GREEN
         why = (f"Realized volatility ({rv:.1%}) is above implied ({iv:.1%}). "
                "Options look cheap, so the bet is that the stock moves more than the market expects.")
-    else:
+    elif trade == "short":
         verdict, color = "SELL THE STRADDLE", RED
-        why = (f"Realized volatility ({rv:.1%}) is at or below implied ({iv:.1%}). "
+        why = (f"Realized volatility ({rv:.1%}) is below implied ({iv:.1%}). "
                "Options look expensive, so the bet is that the stock moves less than the market expects.")
+    else:
+        verdict, color = "NO CLEAR EDGE", GRAY
+        why = (f"Realized ({rv:.1%}) and implied ({iv:.1%}) volatility are within "
+               f"{NO_TRADE_BAND * 100:.0f} vol point of each other. A gap this small is likely used up by "
+               f"trading costs. The numbers below show a {position} straddle for reference only.")
     st.markdown(
         f'<div class="verdict" style="background:{color}"><div class="label">The model suggests</div>'
         f'<div class="big">{verdict}</div><div class="why">{why}</div></div>',
@@ -281,11 +319,13 @@ def straddle_bet_tab():
               help="What the call and put cost together at today's market price, per share.")
     m2.metric("Straddle value at realized vol", f"${fair:,.2f}",
               help="What the same straddle would be worth if the market used your realized volatility.")
-    m3.metric("Edge per share", f"${abs(fair - premium):,.2f}",
-              help="The gap between the two: how mispriced the straddle looks to the model.")
+    edge = fair - premium
+    m3.metric("Edge per share (value − cost)", f"{'+' if edge >= 0 else '−'}${abs(edge):,.2f}",
+              help="Model value minus market cost. Positive: the straddle looks cheap, which favors buying. "
+                   "Negative: it looks expensive, which favors selling.")
     st.caption(
         f"Per contract (×100): cost \\${premium * 100:,.2f} · model value \\${fair * 100:,.2f} · "
-        f"edge \\${abs(fair - premium) * 100:,.2f}"
+        f"edge {'+' if edge >= 0 else '−'}\\${abs(edge) * 100:,.2f}"
     )
     st.write(
         f"A {position} straddle breaks even at expiry if the stock ends below **\\${lo:,.2f}** "
@@ -293,7 +333,19 @@ def straddle_bet_tab():
         "Edge is a model estimate: it assumes realized volatility over the next "
         f"{T_days} days matches the number above."
     )
-    grid = [S * (0.6 + 0.8 * i / 200) for i in range(201)]
+    vega_pt = straddle_vega(S, K, r, iv, T) / 100
+    theta_day = straddle_theta(S, K, r, iv, T) / 365
+    g1, g2 = st.columns(2)
+    g1.metric("Vega: per 1 vol point", f"${vega_pt:,.3f}",
+              help="How much a long straddle's value changes if implied volatility rises by 1 point "
+                   "(for example 20% to 21%), per share, at implied vol. This is what a volatility bet trades.")
+    g2.metric("Theta: per calendar day", f"−${abs(theta_day):,.3f}" if theta_day < 0 else f"${theta_day:,.3f}",
+              help="How much a long straddle's value changes as one day passes, everything else equal, "
+                   "per share, at implied vol. Time decay works against the buyer.")
+    st.caption(f"Per contract (×100): vega \\${vega_pt * 100:,.2f} per vol point · theta "
+               f"{'−' if theta_day < 0 else ''}\\${abs(theta_day) * 100:,.2f} per day. Shown for a long straddle; a short straddle has the "
+               "opposite signs (it loses when volatility rises and earns the time decay).")
+    grid = price_grid(S, lo, hi)
     st.altair_chart(pnl_chart(grid, [straddle_pnl(x, K, premium, r, T, position) for x in grid], (lo, hi), S),
                     width="stretch")
     note("How to read this chart: the navy line is your profit or loss per share at expiry for each "
@@ -345,9 +397,15 @@ with tab_explore:
     m1.metric("Premium per share", f"${prem:,.2f}")
     m2.metric("Per contract (×100)", f"${prem * 100:,.2f}")
     m3.metric("Breakevens", f"${lo2:,.2f} / ${hi2:,.2f}")
-    worst = "the premium (plus interest)" if side == "long" else "unlimited on the upside"
+    if side == "long":
+        worst = f"the premium plus interest, \\${prem * exp(r2 * T2):,.2f} per share"
+    else:
+        # A short position loses below the lower breakeven too: at a stock price of zero the loss is lo2.
+        down = (f"up to \\${lo2:,.2f} per share if the stock falls to zero" if lo2 > 0
+                else "no loss even if the stock falls to zero")
+        worst = f"unlimited if the stock rises; on the downside, {down}"
     st.write(f"Maximum loss for a {side} {strategy.lower()}: {worst}.")
-    grid2 = [S2 * (0.6 + 0.8 * i / 200) for i in range(201)]
+    grid2 = price_grid(S2, lo2, hi2)
     st.altair_chart(pnl_chart(grid2, [pnl_fn(x) for x in grid2], (lo2, hi2), S2), width="stretch")
     note("How to read this chart: a long position is a V. You pay the premium up front and profit if the "
          "stock moves far in either direction. A short position is the upside-down V. You collect the "
