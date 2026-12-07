@@ -35,15 +35,67 @@ with st.sidebar:
         "- **Breakeven:** the stock price at expiry where profit is exactly zero."
     )
 
-st.title("Volatility bets")
-st.caption(
-    "Is an option's price implying more or less volatility than the stock actually shows, "
-    "and what does a straddle or strangle pay if you bet on it?"
-)
-st.info(
-    "Model assumptions: Black-Scholes-Merton, European options, no dividends, constant "
-    "volatility and interest rate. Prices are per share; one US equity option contract is 100 shares."
-)
+# ---------------------------------------------------------------- Look and feel (display only)
+NAVY, LIGHT, GREEN, RED = "#00205B", "#EEF2F8", "#1B7F4B", "#B42318"
+st.markdown(f"""
+<style>
+.block-container {{ padding-top: 2rem; max-width: 920px; }}
+.hero {{
+    background: linear-gradient(135deg, {NAVY} 0%, #13418F 100%);
+    color: white; border-radius: 18px; padding: 28px 32px; margin-bottom: 18px;
+    box-shadow: 0 8px 24px rgba(0, 32, 91, 0.25);
+}}
+.hero h1 {{ color: white; font-size: 2.4rem; margin: 0 0 6px 0; padding: 0; }}
+.hero p {{ color: #DCE6F7; font-size: 1.05rem; margin: 0 0 14px 0; }}
+.chip {{
+    display: inline-block; background: rgba(255,255,255,0.14); color: white;
+    border: 1px solid rgba(255,255,255,0.25); border-radius: 999px;
+    padding: 3px 12px; margin: 4px 6px 0 0; font-size: 0.82rem;
+}}
+.step {{
+    display: inline-block; background: {NAVY}; color: white; border-radius: 999px;
+    width: 30px; height: 30px; line-height: 30px; text-align: center;
+    font-weight: 700; margin-right: 10px;
+}}
+.step-title {{ font-size: 1.35rem; font-weight: 700; color: {NAVY}; margin: 8px 0 2px 0; }}
+.step-sub {{ color: #4A5568; margin: 0 0 10px 40px; }}
+[data-testid="stMetric"] {{
+    background: {LIGHT}; border: 1px solid #D5DEEC; border-radius: 14px;
+    padding: 14px 18px; box-shadow: 0 2px 6px rgba(0, 32, 91, 0.06);
+}}
+[data-testid="stMetricValue"] {{ color: {NAVY}; font-weight: 700; }}
+.verdict {{
+    border-radius: 16px; padding: 20px 24px; margin: 10px 0 16px 0; color: white;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.15);
+}}
+.verdict .big {{ font-size: 1.7rem; font-weight: 800; letter-spacing: 0.5px; }}
+.verdict .why {{ font-size: 1rem; opacity: 0.92; margin-top: 4px; }}
+.stTabs [data-baseweb="tab"] {{ font-size: 1.05rem; font-weight: 600; padding: 10px 18px; }}
+</style>
+""", unsafe_allow_html=True)
+
+
+def step_header(number, title, subtitle):
+    """Numbered section header with a one-line explanation (display only)."""
+    st.markdown(
+        f'<div class="step-title"><span class="step">{number}</span>{title}</div>'
+        f'<div class="step-sub">{subtitle}</div>',
+        unsafe_allow_html=True,
+    )
+
+
+st.markdown("""
+<div class="hero">
+  <h1>📈 Volatility bets</h1>
+  <p>Is an option's price implying more or less volatility than the stock actually shows,
+  and what does a straddle or strangle pay if you bet on it?</p>
+  <span class="chip">Black-Scholes-Merton</span>
+  <span class="chip">European options</span>
+  <span class="chip">No dividends</span>
+  <span class="chip">Constant volatility and rate</span>
+  <span class="chip">Prices per share · 1 contract = 100 shares</span>
+</div>
+""", unsafe_allow_html=True)
 
 with st.expander("New here? What this app does, in plain English"):
     st.markdown(
@@ -60,9 +112,12 @@ tab_bet, tab_explore = st.tabs(["Straddle bet: implied vs realized", "Payoff exp
 def pnl_chart(grid, pnl, breakevens, S):
     """Line chart of P&L at expiry with the breakevens and today's price marked."""
     df = pd.DataFrame({"Stock price at expiry": grid, "Profit per share": pnl})
-    line = alt.Chart(df).mark_line().encode(x="Stock price at expiry", y="Profit per share")
+    line = alt.Chart(df).mark_line(color=NAVY, strokeWidth=3).encode(
+        x="Stock price at expiry", y="Profit per share")
     marks = pd.DataFrame({"x": [*breakevens, S], "label": ["Breakeven", "Breakeven", "Today's price"]})
-    rules = alt.Chart(marks).mark_rule(strokeDash=[4, 4]).encode(x="x", color="label")
+    rules = alt.Chart(marks).mark_rule(strokeDash=[4, 4], strokeWidth=2).encode(
+        x="x", color=alt.Color("label", title=None,
+                               scale=alt.Scale(domain=["Breakeven", "Today's price"], range=["#E07B00", "#6B7280"])))
     zero = alt.Chart(pd.DataFrame({"y": [0]})).mark_rule(color="gray").encode(y="y")
     return (line + rules + zero).properties(height=320)
 
@@ -70,9 +125,10 @@ def pnl_chart(grid, pnl, breakevens, S):
 # ---------------------------------------------------------------- Tab 1
 def straddle_bet_tab():
     """Tab 1. Returns early when an input is missing or invalid, so tab 2 still renders."""
-    st.subheader("1. What volatility is the market pricing in?")
-    st.write("Enter an at-the-money call's market price; the app solves for the implied volatility.")
-    c1, c2 = st.columns(2)
+    step_header(1, "What volatility is the market pricing in?",
+                "Enter an at-the-money call's market price; the app solves for the implied volatility.")
+    box = st.container(border=True)
+    c1, c2 = box.columns(2)
     with c1:
         S = st.number_input("Stock price S (\\$)", value=100.0, min_value=0.01, key="S1")
         K = st.number_input("Strike K (\\$)", value=100.0, min_value=0.01, key="K1")
@@ -96,11 +152,8 @@ def straddle_bet_tab():
     )
 
     st.divider()
-    st.subheader("2. How volatile has the stock actually been?")
-    st.write(
-        "Now measure how much the stock really moves. Paste or upload recent daily closing prices, "
-        "or type in the volatility you expect."
-    )
+    step_header(2, "How volatile has the stock actually been?",
+                "Paste or upload recent daily closing prices, or type in the volatility you expect.")
     source = st.radio(
         "Realized volatility from",
         ["Closing prices I paste or upload", "A number I enter (scenario)"],
@@ -129,12 +182,21 @@ def straddle_bet_tab():
     st.metric("Realized volatility", f"{rv:.2%}", delta=f"{rv - iv:+.2%} vs implied", delta_color="off")
 
     st.divider()
-    st.subheader("3. The bet")
+    step_header(3, "The bet", "Compare the two volatilities and see what the trade pays at expiry.")
     position = "long" if rv > iv else "short"
     if rv > iv:
-        st.success("Realized is above implied: options look cheap, so the volatility bet is to **buy** the straddle.")
+        verdict, color = "BUY THE STRADDLE", GREEN
+        why = (f"Realized volatility ({rv:.1%}) is above implied ({iv:.1%}). "
+               "Options look cheap, so the bet is that the stock moves more than the market expects.")
     else:
-        st.success("Realized is at or below implied: options look rich, so the volatility bet is to **sell** the straddle.")
+        verdict, color = "SELL THE STRADDLE", RED
+        why = (f"Realized volatility ({rv:.1%}) is at or below implied ({iv:.1%}). "
+               "Options look expensive, so the bet is that the stock moves less than the market expects.")
+    st.markdown(
+        f'<div class="verdict" style="background:{color}"><div class="big">{verdict}</div>'
+        f'<div class="why">{why}</div></div>',
+        unsafe_allow_html=True,
+    )
 
     premium = straddle_price(S, K, r, iv, T)
     fair = straddle_price(S, K, r, rv, T)
@@ -167,15 +229,14 @@ with tab_bet:
 
 # ---------------------------------------------------------------- Tab 2
 with tab_explore:
-    st.subheader("Try it yourself")
-    st.write(
-        "Pick a strategy and a side, then change the inputs and watch the chart. "
-        "All inputs here are hypothetical."
-    )
+    step_header("✎", "Try it yourself",
+                "Pick a strategy and a side, then change the inputs and watch the chart. "
+                "All inputs here are hypothetical.")
     strategy = st.radio("Strategy", ["Straddle", "Strangle"], horizontal=True)
     side = st.radio("Position", ["long", "short"], horizontal=True,
                     help="Long volatility profits from a big move; short volatility profits if the stock stays put.")
-    c1, c2 = st.columns(2)
+    box2 = st.container(border=True)
+    c1, c2 = box2.columns(2)
     with c1:
         S2 = st.number_input("Stock price S (\\$)", value=100.0, min_value=0.01, key="S2")
         sigma = st.number_input("Volatility sigma (% per year)", value=25.0, min_value=0.1, key="v2") / 100
