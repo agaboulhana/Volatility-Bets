@@ -1,13 +1,8 @@
 # Volatility bets
 
-MSF 8615 Derivatives, Villanova University · Team: [names]
+MSF 8615 Derivatives, Villanova University · Team: Isabella Auletto, Amina Aboulhana, and Alaina Rongione
 
 **Live app:** [Streamlit link, once deployed]
-
-> **Using this template.** On this page, click **Use this template → Create a new repository**
-> (one per team), then invite your teammates. Work in that new repository, not here: a Codespace
-> opened on the template itself saves your commits as a fork of the template, which is public.
-> Then replace every [bracketed] placeholder below and delete this note.
 
 ## The question
 Is an option's price implying more or less volatility than the stock actually shows, and what does a straddle or strangle pay if you bet on that difference?
