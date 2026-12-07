@@ -74,8 +74,9 @@ reruns from top to bottom on every click), with caching, layout and deployment.
 ## Team contributions
 | Name | GitHub username | Main contributions |
 |---|---|---|
-| | | |
-
+| Alaina Rongione | alainarongione | Built the first version of the app with Claude Code: implied and realized volatility, straddle and strangle pricing in `pricing.py`, the two-tab Streamlit app, and the 33 tests in `tests/test_volatility.py`. Wrote the first README method, tests and limitations sections and PLAN.md. Moved the sample data and Greeks tests into `data/` and `tests/`. |
+| Isabella Auletto | iauletto | Added the Hull implied-volatility worked example as a test and the Hull citations. Redesigned the app layout, sidebar instructions, glossary and theme (`.streamlit/config.toml`). Updated README, AGENTS.md and PLAN.md. |
+| Amina Aboulhana | agaboulhana | Created the team repository. Added straddle vega and theta, the no-trade band (`suggest_trade`), and input warnings. Added the synthetic sample data (`make_sample_data.py`) and the Greeks and trade tests. Wrote the README Data section. |
 ---
 
 ## Project objective: explain and verify
