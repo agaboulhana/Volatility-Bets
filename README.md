@@ -34,9 +34,9 @@ All formulas are in `pricing.py`. Black-Scholes-Merton for European options on a
 
 ## Tests
 Run `pytest`. Each test compares the code with a number checked independently:
-- `tests/test_pricing.py`: Black-Scholes prices match Hull's Chapter 15 example; put-call parity holds.
+- `tests/test_pricing.py`: Black-Scholes prices match Hull's worked example (11th ed., Sec. 15.8); put-call parity holds.
 - `tests/test_volatility.py`: implied vol recovers the sigma used to price an option (round trip, calls and puts, 5% to 150%); call and put give the same implied vol (parity); prices outside no-arbitrage bounds are rejected; straddle = 2c − (S − Ke^(−rT)) by parity; straddle price rises with vol; payoffs at expiry match hand calculations; P&L is zero at the breakevens; long + short = 0; a strangle with equal strikes equals a straddle; realized vol matches Python's `statistics.stdev`; constant growth has zero realized vol; bad inputs raise errors.
-- Hull's worked implied-volatility example (Ch. 15): a call worth 1.875 with S=21, K=20, r=10%, T=0.25 gives 23.5% in Hull; our code gives 23.45%.
+- Hull's worked implied-volatility example (11th ed., Sec. 15.11): a call worth 1.875 with S=21, K=20, r=10%, T=0.25 gives 23.5% in Hull; our code gives 23.45%. Tolerances: most checks match to within 0.000001; this one uses 0.001 because Hull rounds to 23.5%.
 
 The agent skill in `.agents/skills/check-the-numbers/` tells coding agents how to add checks like these.
 
