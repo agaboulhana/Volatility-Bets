@@ -225,7 +225,8 @@ def straddle_bet_tab():
         K = st.number_input("Strike K (\\$)", value=100.0, min_value=0.01, key="K1")
         T_days = st.number_input("Days to expiry (calendar)", value=30, min_value=1, key="T1")
     with c2:
-        r = st.number_input("Risk-free rate r (% per year)", value=4.0, key="r1") / 100
+        r = st.number_input("Risk-free rate r (% per year)", value=4.0, min_value=-5.0, max_value=20.0,
+                            key="r1") / 100
         call_px = st.number_input("Call market price (\\$ per share)", value=4.00, min_value=0.01, key="c1")
     T = T_days / 365
     st.caption(f"Time to expiry: {T_days} days / 365 = {T:.4f} years.")
@@ -374,7 +375,8 @@ with tab_explore:
             sigma = st.number_input("Volatility sigma (% per year)", value=25.0, min_value=0.1, key="v2") / 100
             T2 = st.number_input("Days to expiry (calendar)", value=30, min_value=1, key="T2") / 365
         with c2:
-            r2 = st.number_input("Risk-free rate r (% per year)", value=4.0, key="r2") / 100
+            r2 = st.number_input("Risk-free rate r (% per year)", value=4.0, min_value=-5.0, max_value=20.0,
+                                 key="r2") / 100
             if strategy == "Straddle":
                 Kp = Kc = st.number_input("Strike K (\\$)", value=100.0, min_value=0.01, key="K2")
             else:
