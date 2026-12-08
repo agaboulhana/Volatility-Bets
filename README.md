@@ -47,6 +47,7 @@ Run `pytest`. Each test compares the code with a number checked independently:
 - `tests/test_volatility.py`: implied vol recovers the sigma used to price an option (round trip, calls and puts, 5% to 150%); call and put give the same implied vol (parity); prices outside no-arbitrage bounds are rejected; straddle = 2c − (S − Ke^(−rT)) by parity; straddle price rises with vol; payoffs at expiry match hand calculations; P&L is zero at the breakevens; long + short = 0; a strangle with equal strikes equals a straddle; realized vol matches Python's `statistics.stdev`; constant growth has zero realized vol; bad inputs raise errors.
 - `tests/test_greeks_and_trade.py`: straddle vega and theta match Hull's Greek Letters worked example (S=49, K=50, r=5%, σ=20%, T=0.3846: call vega 12.1, call theta −4.31 per year; straddle = 2 × call vega, and 2 × call theta + rKe^(−rT) by put-call parity), tolerance 0.05 because Hull rounds; vega and theta equal finite-difference slopes of the straddle price across strikes and volatilities (tolerance 0.0001); bad inputs raise errors; the buy / sell / no-edge decision at and around the 1-point band; the sample data file is oldest-first, positive, has at least 20 returns, and its realized vol is near the 25% used to generate it.
 - Hull's worked implied-volatility example (11th ed., Sec. 15.11): a call worth 1.875 with S=21, K=20, r=10%, T=0.25 gives 23.5% in Hull; our code gives 23.45%. Tolerances: most checks match to within 0.000001; this one uses 0.001 because Hull rounds to 23.5%.
+- Critic review fixes: realized vol rejects nan and inf prices; pricing rejects rates outside -100% to 100% (`tests/test_volatility.py`).
 
 The agent skill in `.agents/skills/check-the-numbers/` tells coding agents how to add checks like these.
 
@@ -66,6 +67,7 @@ reruns from top to bottom on every click), with caching, layout and deployment.
 - "Edge" assumes future realized volatility equals the number entered. Past realized volatility is not a forecast.
 - No dividends, European exercise, no bid-ask spread or commissions. The chart shows P&L at expiry only, not before.
 - The realized-volatility scenario and every payoff-explorer input are hypothetical unless the team loads dated data into `data/`.
+- Realized volatility assumes one closing price per trading day (annualized with √252). Weekly or irregular prices give a wrong result (critic finding 2, AI_LOG.md).
 
 ## AI use
 We used Claude Code (Alaina) and Claude (Isabella and Amina) to write and explain code, add tests and features, and design the app's layout. AI did not verify our numbers: every formula is checked by tests against independent sources (Hull's worked examples, put-call parity, a second method). Details, the critic review and examiner practice are in `AI_LOG.md`.
