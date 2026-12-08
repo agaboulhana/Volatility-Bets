@@ -68,7 +68,7 @@ reruns from top to bottom on every click), with caching, layout and deployment.
 - The realized-volatility scenario and every payoff-explorer input are hypothetical unless the team loads dated data into `data/`.
 
 ## AI use
-[Short summary. Details in `AI_LOG.md`.]
+We used Claude Code (Alaina) and Claude (Isabella and Amina) to write and explain code, add tests and features, and design the app's layout. AI did not verify our numbers: every formula is checked by tests against independent sources (Hull's worked examples, put-call parity, a second method). Details, the critic review and examiner practice are in `AI_LOG.md`.
 
 ## Team contributions
 | Name | GitHub username | Main contributions |
