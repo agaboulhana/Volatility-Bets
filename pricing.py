@@ -4,7 +4,7 @@ Keep this file free of Streamlit code so every function can be tested with pytes
 Units: S and K in index points or dollars, r and sigma as decimals per year
 (0.05, not 5), T in years.
 """
-from math import erf, exp, log, pi, sqrt
+from math import erf, exp, isfinite, log, pi, sqrt
 
 
 def norm_cdf(x: float) -> float:
@@ -16,6 +16,8 @@ def bs_d1_d2(S: float, K: float, r: float, sigma: float, T: float) -> tuple[floa
     """Black-Scholes-Merton d1 and d2 (no dividends)."""
     if S <= 0 or K <= 0 or sigma <= 0 or T <= 0:
         raise ValueError("S, K, sigma and T must be positive")
+    if not -1 < r < 1:
+        raise ValueError("r must be between -100% and 100% per year (as a decimal, -1 to 1)")
     d1 = (log(S / K) + (r + 0.5 * sigma**2) * T) / (sigma * sqrt(T))
     return d1, d1 - sigma * sqrt(T)
 
@@ -96,8 +98,8 @@ def realized_vol(prices: list[float], periods_per_year: int = 252) -> float:
     """
     if len(prices) < 3:
         raise ValueError("need at least three prices")
-    if any(p <= 0 for p in prices):
-        raise ValueError("prices must be positive")
+    if any(not isfinite(p) or p <= 0 for p in prices):
+        raise ValueError("prices must be positive, finite numbers (no blanks, nan or inf)")
     rets = [log(b / a) for a, b in zip(prices[:-1], prices[1:])]
     mean = sum(rets) / len(rets)
     var = sum((x - mean) ** 2 for x in rets) / (len(rets) - 1)
