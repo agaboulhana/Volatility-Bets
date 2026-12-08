@@ -138,3 +138,17 @@ def test_strangle_rejects_inverted_strikes():
 # A call worth 1.875 with S=21, K=20, r=10%, T=0.25 years has implied vol of about 0.235.
 def test_implied_vol_matches_hull_example():
     assert implied_vol(1.875, 21, 20, 0.10, 0.25, "call") == pytest.approx(0.235, abs=0.001)
+
+
+# Critic review 2026-12-07 (commit 75fa312), finding 1: non-finite prices must raise an error, not return nan.
+@pytest.mark.parametrize("bad", [float("nan"), float("inf")])
+def test_realized_vol_rejects_non_finite_prices(bad):
+    with pytest.raises(ValueError):
+        realized_vol([100, bad, 101, 102])
+
+
+# Critic review 2026-12-07 (commit 75fa312), finding 4: extreme rates must raise an error, not overflow.
+@pytest.mark.parametrize("bad_r", [-10.0, 5.0])
+def test_pricing_rejects_extreme_rates(bad_r):
+    with pytest.raises(ValueError):
+        bs_call(100, 100, bad_r, 0.2, 1.0)
