@@ -1,4 +1,3 @@
-[README.md](https://github.com/user-attachments/files/35997663/README.md)
 # Volatility bets
 
 MSF 8615 Derivatives, Villanova University · Team: Isabella Auletto, Amina Aboulhana, and Alaina Rongione
