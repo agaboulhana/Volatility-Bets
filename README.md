@@ -70,7 +70,7 @@ reruns from top to bottom on every click), with caching, layout and deployment.
 - Realized volatility assumes one closing price per trading day (annualized with √252). Weekly or irregular prices give a wrong result (critic finding 2, AI_LOG.md).
 
 ## AI use
-We used Claude Code (Alaina) and Claude (Isabella and Amina) to write and explain code, add tests and features, and design the app's layout. AI did not verify our numbers: every formula is checked by tests against independent sources (Hull's worked examples, put-call parity, a second method). Details, the critic review and examiner practice are in `AI_LOG.md`.
+We used Claude Code (Alaina) and Claude (Isabella and Amina) to write and explain code, add tests and features, and design the app's layout, and GitHub Copilot to run the critic review. AI did not verify our numbers: every formula is checked by tests against independent sources (Hull's worked examples, put-call parity, a second method). Details, the critic review and examiner practice are in `AI_LOG.md`.
 
 ## Team contributions
 | Name | GitHub username | Main contributions |
