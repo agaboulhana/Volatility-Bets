@@ -12,6 +12,8 @@ to explain at the demo.
 | 2026-12-01 | Alaina Rongione | Claude Code (Claude Opus 5.5) | Build an implied vs realized volatility straddle bet and a straddle/strangle payoff explorer, with tests | Kept the formulas, 33 tests and two-tab app; later moved misplaced files into data/ and tests/ | Ran pytest (all pass); clicked through both tabs ([commit](https://github.com/agaboulhana/Volatility-Bets/commit/80fd245003ada94707f042ab0249ad0eeea23878)) |
 | 2026-12-07 | Isabella Auletto | Claude (Anthropic) | Add the Hull implied-volatility example as a test; redesign layout, sidebar, glossary and theme | Kept the Hull test and new layout; updated README citations | Hull worked example passes in pytest ([commit](https://github.com/agaboulhana/Volatility-Bets/commit/393d03b5ae4bebb07d985b0be17bf4dcc1d4b100)) |
 | 2026-12-07 | Amina Aboulhana | Claude (Anthropic) | Add straddle vega and theta, a no-trade band, input warnings and synthetic sample data | Kept all; sample data labeled SYNTHETIC on screen | Greeks and trade tests in tests/test_greeks_and_trade.py pass ([commit](https://github.com/agaboulhana/Volatility-Bets/commit/15980041e988c7096e709c4d1db5f00c78dd5a0c)) |
+| 2026-12-07 | Isabella Auletto | GitHub Copilot (critic agent, fresh session) | Critic review of pricing.py, app.py, README.md and tests on main (75fa312) | No code changed by the critic; logged 4 findings in section 2 | Reproduced each finding in Python; checked the critic's numbers (IV 33.59%, straddle $7.67) against the app |
+| 2026-12-07 | Isabella Auletto | Claude (Anthropic) | Fix critic findings 1 and 4 | Kept: realized_vol rejects nan/inf; pricing rejects rates outside -100% to 100%; app limits rate input to -5% to 20%; 4 new tests | All 72 tests pass; confirmed realized_vol([100, nan, 101, 102]) now raises an error |
 
 ## 2. Critic review
 Run the critic agent in a **new chat session**, before each milestone and before the demo. Log every
@@ -20,7 +22,10 @@ second agent's opinion is not proof.
 
 | Date | Commit reviewed | Finding | Severity (high/med/low) | What we did | Test added |
 |---|---|---|---|---|---|
-| | | | | | |
+| 2026-12-07 | 75fa312 | realized_vol returns NaN for non-finite prices (e.g. "nan" pasted) instead of raising an error | med | Fixed: realized_vol now rejects nan and inf; the app shows the error message | test_realized_vol_rejects_non_finite_prices |
+| 2026-12-07 | 75fa312 | Realized vol always annualizes with 252, so weekly or irregular prices give a wrong result | med | Confirmed. Not fixed: the app asks for daily closes; added to README Limitations | None |
+| 2026-12-07 | 75fa312 | Exactly a 1-point gap (20% vs 21%) shows "no clear edge" because of floating-point rounding | low | Confirmed (21% - 20% computes as 0.00999...). Disagree it matters: the README says the bet needs MORE than 1 point, so the result matches our rule | None |
+| 2026-12-07 | 75fa312 | Extreme risk-free rates (e.g. -1000%) cause a math overflow error | low | Fixed: app limits the rate to -5% to 20%; pricing rejects rates outside -100% to 100% | test_pricing_rejects_extreme_rates |
 
 ## 3. Examiner practice
 Before the demo, run the examiner agent with `RUBRIC.md` and paste its report here. Practice scores
