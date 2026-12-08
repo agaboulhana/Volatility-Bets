@@ -9,10 +9,9 @@ to explain at the demo.
 
 | Date | Who | Tool and model | What we asked | What we kept or changed | How we checked it |
 |---|---|---|---|---|---|
-| 2026-10-20 | (name) | GitHub Copilot, Auto | Explain pricing.py and the tests | Nothing changed | Read the code and ran pytest |
 | 2026-12-01 | Alaina Rongione | Claude Code (Claude Opus 5.5) | Build an implied vs realized volatility straddle bet and a straddle/strangle payoff explorer, with tests | Kept the formulas, 33 tests and two-tab app; later moved misplaced files into data/ and tests/ | Ran pytest (all pass); clicked through both tabs ([commit](https://github.com/agaboulhana/Volatility-Bets/commit/80fd245003ada94707f042ab0249ad0eeea23878)) |
-| 2026-12-07 | Isabella Auletto | ASK | Add the Hull implied-volatility example as a test; redesign layout, sidebar, glossary and theme | Kept the Hull test and new layout; updated README citations | Hull worked example passes in pytest ([commit](https://github.com/agaboulhana/Volatility-Bets/commit/393d03b5ae4bebb07d985b0be17bf4dcc1d4b100)) |
-| 2026-12-07 | Amina Aboulhana | ASK | Add straddle vega and theta, a no-trade band, input warnings and synthetic sample data | Kept all; sample data labeled SYNTHETIC on screen | Greeks and trade tests in tests/test_greeks_and_trade.py pass ([commit](https://github.com/agaboulhana/Volatility-Bets/commit/15980041e988c7096e709c4d1db5f00c78dd5a0c)) |
+| 2026-12-07 | Isabella Auletto | Claude (Anthropic) | Add the Hull implied-volatility example as a test; redesign layout, sidebar, glossary and theme | Kept the Hull test and new layout; updated README citations | Hull worked example passes in pytest ([commit](https://github.com/agaboulhana/Volatility-Bets/commit/393d03b5ae4bebb07d985b0be17bf4dcc1d4b100)) |
+| 2026-12-07 | Amina Aboulhana | Claude (Anthropic) | Add straddle vega and theta, a no-trade band, input warnings and synthetic sample data | Kept all; sample data labeled SYNTHETIC on screen | Greeks and trade tests in tests/test_greeks_and_trade.py pass ([commit](https://github.com/agaboulhana/Volatility-Bets/commit/15980041e988c7096e709c4d1db5f00c78dd5a0c)) |
 
 ## 2. Critic review
 Run the critic agent in a **new chat session**, before each milestone and before the demo. Log every
@@ -27,7 +26,7 @@ second agent's opinion is not proof.
 Before the demo, run the examiner agent with `RUBRIC.md` and paste its report here. Practice scores
 do not determine grades.
 
-**Date:** 2026-12-08
+**Date:** 2026-12-07
 
 **Version reviewed:** [9f492ce](https://github.com/agaboulhana/Volatility-Bets/commit/9f492ce6fdc393a94b867b788b804f95e02e8181)
 
