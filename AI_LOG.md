@@ -27,22 +27,70 @@ second agent's opinion is not proof.
 Before the demo, run the examiner agent with `RUBRIC.md` and paste its report here. Practice scores
 do not determine grades.
 
-- Date and commit reviewed:
-- Team members (3-5), GitHub usernames, and own-commit links:
-- Evidence inspected and evidence it could not see:
+**Date:** 2026-12-08
+
+**Version reviewed:** [9f492ce](https://github.com/agaboulhana/Volatility-Bets/commit/9f492ce6fdc393a94b867b788b804f95e02e8181)
+
+**Evidence inspected:** README.md, pricing.py, app.py, tests, AI_LOG.md, and the supplied
+pytest output. The examiner could not directly run or observe the app and received no screenshots
+or recording. The supplied pytest report states 68 tests passed. The app is not deployed to
+Streamlit Cloud. The critic log is blank. These are not zero-performance findings.
+
+**Roster:**
+
+| Student | GitHub username | Own-account commit |
+|---|---|---|
+| Alaina Rongione | alainarongione | [e691f86](https://github.com/agaboulhana/Volatility-Bets/commit/e691f86c6d0b0b4829243b4ae1b0cf7b637eb012) |
+| Isabella Auletto | iauletto | [393d03b](https://github.com/agaboulhana/Volatility-Bets/commit/393d03b5ae4bebb07d985b0be17bf4dcc1d4b100) |
+| Amina Aboulhana | agaboulhana | [1598004](https://github.com/agaboulhana/Volatility-Bets/commit/15980041e988c7096e709c4d1db5f00c78dd5a0c) |
+
+**Practice questions and responses:**
+
+1. **Financial question:** The team explained that the app compares implied with realized
+   volatility and identifies whether a straddle or strangle looks attractive. It also identified
+   IV, RV, the trade suggestion, edge, and breakevens as important outputs.
+2. **Central calculation:** The team explained implied-volatility bisection, annualized daily
+   log-return volatility, straddle cost, P&L, and breakevens. It should explicitly state that
+   volatility and rates are annual decimals and time is in years.
+3. **Independent check:** The team cited Hull worked examples, put-call parity, round trips,
+   hand-calculated payoffs, realized-volatility calculations, and invalid-input tests. It correctly
+   noted that the tests do not establish that Black-Scholes is the best real-market model.
+4. **Failure case:** The team explained that a $150 call on a $100 stock has no valid
+   Black-Scholes implied volatility. The app should reject it and display the no-arbitrage range
+   rather than a fake IV.
+5. **Limitation:** The team identified that historical or entered future volatility may not predict
+   the next 30 days. It explained that the app labels this as a scenario rather than presenting it
+   as a forecast.
+6. **Presentation division:** The team assigned Isabella to the financial question and assumptions,
+   Alaina to the live first tab, and Amina to the live second tab. It proposed hand-checking
+   breakevens and running pytest during the demo.
+
+**Corrective feedback:** Explain the premium's time value consistently: straddle P&L is payoff
+minus premium grown at \(e^{rT}\), and breakevens are \(K \pm premium \times e^{rT}\). In the
+presentation, distinguish observed pasted/uploaded prices from synthetic or entered scenarios.
+
+**Criterion assessment:**
 
 | Criterion | Level | Maximum | Awarded | Evidence and next step |
 |---|---|---|---|---|
-| 1. Finance | | 25 | | |
-| 2. Verification | | 25 | | |
-| 3. Working app | | 10 | | |
-| 4. Data and privacy | | 10 | | |
-| 5. Agent supervision | | 10 | | |
-| 6. Group presentation and demo (practice) | | 15 | | |
+| 1. Financial question, method, and correctness | 3 | 25 | 21.25 | README.md and pricing.py provide a bounded question and appropriate annualized methods. Next: state units and the premium-growth convention explicitly in the demo. |
+| 2. Independent verification and tests | 4 | 25 | 25.00 | Hull examples, parity, round trips, finite differences, hand payoffs, and failure tests are traceable. Supplied output: 68 passed. Next: explain tolerances and that tests cannot prove model adequacy. |
+| 3. Working app and reproducibility | 3 | 10 | 8.50 | Local-run instructions, dependencies, sample data, and clear tabs support reproduction. The examiner could not directly verify the running interface or deployment. Next: keep the app running and show an invalid-input case live. |
+| 4. Data, assumptions, and privacy | 4 | 10 | 10.00 | The README separates synthetic, observed, and scenario data and identifies assumptions and limitations. Next: state data dates and permitted sources verbally during the demo. |
+| 5. Agent supervision, critic review, disclosure | 2 | 10 | 6.50 | AI use is disclosed, but the critic section contains no completed review and follow-up evidence. Next: complete a fresh critic review and record findings, fixes, or justified disagreements. |
+| 6. Group presentation and demo practice | 3 | 15 | 12.75 | Responses covered the purpose, calculation, check, changed input, limitation, and decisions. Next: rehearse an actual demo; every member should explain and verify at least one item. |
+
+**Team subtotal:** 80.25, reported as **80.3 / 95**.
+
+**Criterion 7:**
 
 | Student | GitHub username | Own-account commit link | Criterion 7 (5 or 0) |
 |---|---|---|---|
-| | | | |
+| Alaina Rongione | alainarongione | [e691f86](https://github.com/agaboulhana/Volatility-Bets/commit/e691f86c6d0b0b4829243b4ae1b0cf7b637eb012) | 5 |
+| Isabella Auletto | iauletto | [393d03b](https://github.com/agaboulhana/Volatility-Bets/commit/393d03b5ae4bebb07d985b0be17bf4dcc1d4b100) | 5 |
+| Amina Aboulhana | agaboulhana | [1598004](https://github.com/agaboulhana/Volatility-Bets/commit/15980041e988c7096e709c4d1db5f00c78dd5a0c) | 5 |
 
-Use the level conversion in `RUBRIC.md`. Mark evidence the examiner could not see "not assessed",
-and report a complete total only when every criterion is assessed.
+**Criterion 7 subtotal:** 15 / 15.
+
+These are practice estimates; the instructor determines grades. This practice did not prove numerical
+correctness, privacy compliance, or that every student understands the whole app.
